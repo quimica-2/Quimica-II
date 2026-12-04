@@ -808,7 +808,7 @@ a:focus-visible {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 .manzanita-personaje {
@@ -843,4 +843,8 @@ a:focus-visible {
     right: 0.3rem;
     bottom: 0.5rem;
   }
+}
+#mascota-quimica *,
+#mascota-quimica {
+  pointer-events: none !important;
 }
