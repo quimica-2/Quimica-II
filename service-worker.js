@@ -1,14 +1,14 @@
-const CACHE_NAME = "quimica-ii-v1";
+const CACHE_NAME = "quimica-ii-v2";
 
 const ARCHIVOS = [
   "./",
   "./index.html",
+  "./styles.css",
   "./manifest.json",
-  "./Icons/icon-192.png",
-  "./Icons/icon-512.png",
-  "./css/styles.css",
-  "./js/data/lecciones.js",
-  "./js/main.js"
+  "./lecciones.js",
+  "./main.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
