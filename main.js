@@ -279,8 +279,7 @@ function formatearTiempo(totalSegundos) {
   return `${String(mins).padStart(2, "0")}:${String(segs).padStart(2, "0")}`;
 }
 
-function iniciarTemporizador() {
-  function obtenerFechaHoy() {
+function obtenerFechaHoy() {
   const fecha = new Date();
   const anio = fecha.getFullYear();
   const mes = String(fecha.getMonth() + 1).padStart(2, "0");
@@ -315,8 +314,6 @@ function obtenerRachaActual() {
   const hoy = obtenerFechaHoy();
   const fecha = new Date();
 
-  // Si hoy todavía no se cumple el objetivo,
-  // se revisa la racha desde ayer.
   if (
     (Number(estadoApp.segundosEstudioPorDia[hoy]) || 0) < 1200
   ) {
@@ -340,6 +337,8 @@ function obtenerRachaActual() {
 
   return racha;
 }
+
+function iniciarTemporizador() {
   clearInterval(estadoApp.intervaloTimer);
   estadoApp.segundosRestantes = estadoApp.minutosEstudio * 60;
   el.temporizador.classList.remove("oculta");
@@ -347,6 +346,8 @@ function obtenerRachaActual() {
 
   estadoApp.intervaloTimer = setInterval(() => {
     estadoApp.segundosRestantes -= 1;
+    registrarSegundoEstudio();
+
     if (estadoApp.segundosRestantes <= 0) {
       clearInterval(estadoApp.intervaloTimer);
       estadoApp.segundosRestantes = 0;
@@ -354,6 +355,7 @@ function obtenerRachaActual() {
       hablarTexto("Tiempo de estudio completado. ¡Buen trabajo!");
       return;
     }
+
     el.temporizador.textContent = formatearTiempo(estadoApp.segundosRestantes);
   }, 1000);
 }
