@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Química 2 — Aprende a tu ritmo</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#26094d" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="marca">Química 2</p>
+      <p id="estado-usuario" class="subtexto">Aprende a tu ritmo</p>
+    </div>
+    <div class="topbar-acciones">
+      <button id="btn-abrir-dashboard" type="button" class="btn btn-secundario btn-sm oculta">
+        Dashboard
+      </button>
+      <button id="btn-cerrar-sesion" type="button" class="btn btn-secundario btn-sm oculta">
+        Cerrar sesión
+      </button>
+      <div id="temporizador" class="temporizador oculta" aria-live="polite">30:00</div>
+    </div>
+  </header>
+
+  <main id="contenedor-principal" class="contenedor">
+    <!-- Vista 1: Bienvenida -->
+    <section id="vista-bienvenida" class="vista">
+      <h1>Química 2</h1>
+      <p class="descripcion">
+        Estudia a tu ritmo con ejemplos paso a paso, audio y práctica interactiva.
+        Materiales basados en las clases de la maestra Jazmín Anahy Vicente Plata.
+      </p>
+
+      <form id="form-nombre" class="tarjeta">
+        <label for="input-nombre">Nombre del estudiante</label>
+        <input
+          id="input-nombre"
+          name="nombre"
+          type="text"
+          placeholder="Escribe tu nombre para entrar a tu cuenta..."
+          autocomplete="name"
+          required
+        />
+        <button type="submit" class="btn btn-primario">Continuar</button>
+      </form>
+    </section>
+
+    <!-- Vista 2: Selección de tema y tiempo de estudio -->
+    <section id="vista-configuracion" class="vista oculta">
+      <h2>Configura tu sesión</h2>
+      <p class="descripcion">Elige un tema y cuánto tiempo quieres estudiar hoy.</p>
+
+      <div class="tarjeta">
+        <label for="select-leccion">Tema de estudio</label>
+        <select id="select-leccion"></select>
+
+        <span class="etiqueta-grupo">¿Cuánto tiempo puedes estudiar?</span>
+        <div id="grupo-tiempos" class="grid-tiempos" role="group" aria-label="Tiempo de estudio">
+          <button type="button" class="btn-opcion tiempo-btn" data-minutos="30">
+            <span>30 minutos</span>
+            <span class="indicador-tiempo" aria-hidden="true">○</span>
+          </button>
+          <button type="button" class="btn-opcion tiempo-btn" data-minutos="60">
+            <span>1 hora</span>
+            <span class="indicador-tiempo" aria-hidden="true">○</span>
+          </button>
+          <button type="button" class="btn-opcion tiempo-btn" data-minutos="90">
+            <span>1 hora y media</span>
+            <span class="indicador-tiempo" aria-hidden="true">○</span>
+          </button>
+          <button type="button" class="btn-opcion tiempo-btn" data-minutos="120">
+            <span>2 horas</span>
+            <span class="indicador-tiempo" aria-hidden="true">○</span>
+          </button>
+        </div>
+
+        <button id="btn-iniciar-estudio" type="button" class="btn btn-primario">Continuar</button>
+      </div>
+    </section>
+
+    <!-- Vista intermedia: Elegir entre repasar ejercicios o estudiar con recursos -->
+    <section id="vista-menu" class="vista oculta">
+      <h2>¿Cómo quieres continuar?</h2>
+      <p id="resumen-sesion-menu" class="descripcion"></p>
+
+      <div class="grid-menu">
+        <button id="btn-menu-ejercicios" type="button" class="tarjeta-menu">
+          <h3>Repasar ejercicios</h3>
+          <p class="subtexto">Practica rondas de 8 ejercicios y recibe tu reporte de desempeño.</p>
+        </button>
+
+        <button id="btn-menu-recursos" type="button" class="tarjeta-menu">
+          <h3>Estudiar con recursos</h3>
+          <p class="subtexto">Abre la biblioteca de guías PDF del IPN, videos y artículos de apoyo.</p>
+        </button>
+      </div>
+
+      <button id="btn-volver-config" type="button" class="btn btn-secundario">Cambiar tema o tiempo</button>
+    </section>
+
+    <!-- Vista 3: Biblioteca / Repositorio de recursos -->
+    <section id="vista-recursos" class="vista oculta">
+      <h2>Biblioteca de recursos</h2>
+      <p id="subtitulo-biblioteca" class="descripcion">
+        Guías PDF del IPN, videos y artículos web para complementar tu estudio.
+      </p>
+
+      <div class="tarjeta">
+        <label for="filtro-recursos">Filtrar por tipo de recurso</label>
+        <select id="filtro-recursos">
+          <option value="todos">Todos los recursos</option>
+          <option value="PDF / Guía IPN">PDF y guías de estudio del IPN</option>
+          <option value="Video">Videos</option>
+          <option value="Artículo web">Artículos web</option>
+        </select>
+
+        <div id="lista-recursos" class="lista-recursos"></div>
+      </div>
+
+      <div class="acciones-fila">
+        <button id="btn-volver-menu-recursos" type="button" class="btn btn-secundario">Volver al menú</button>
+        <button id="btn-ver-ejemplos-tema" type="button" class="btn btn-secundario">Ver ejemplos del tema</button>
+        <button id="btn-ir-ejercicios-desde-recursos" type="button" class="btn btn-primario">Ir a ejercicios</button>
+      </div>
+    </section>
+
+    <!-- Vista 4: Explicación y ejemplos -->
+    <section id="vista-estudio" class="vista oculta">
+      <div class="encabezado-seccion">
+        <h2 id="titulo-leccion"></h2>
+        <button id="btn-audio-leccion" type="button" class="btn btn-secundario">
+          Escuchar como audio
+        </button>
+      </div>
+
+      <ul id="lista-puntos-clave" class="lista-puntos"></ul>
+
+      <div id="contenedor-ejemplo" class="tarjeta">
+        <h3 id="titulo-ejemplo"></h3>
+        <p id="enunciado-ejemplo"></p>
+        <p id="ecuacion-ejemplo" class="ecuacion"></p>
+        <p id="interpretacion-ejemplo"></p>
+        <div id="pasos-ejemplo" class="pasos"></div>
+      </div>
+
+      <div class="acciones-fila">
+        <button id="btn-ejemplo-anterior" type="button" class="btn btn-secundario">Anterior</button>
+        <button id="btn-ejemplo-siguiente" type="button" class="btn btn-secundario">Siguiente ejemplo</button>
+        <button id="btn-ir-ejercicios" type="button" class="btn btn-primario">Ir a ejercicios</button>
+      </div>
+    </section>
+
+    <!-- Vista 5: Ejercicios y retroalimentación -->
+    <section id="vista-ejercicios" class="vista oculta">
+      <h2>Ejercicios de práctica</h2>
+      <p id="progreso-ejercicio" class="subtexto"></p>
+      <p id="progreso-ronda" class="subtexto"></p>
+
+      <div class="tarjeta">
+        <p id="texto-pregunta" class="pregunta"></p>
+        <div id="zona-respuesta"></div>
+
+        <div class="acciones-fila">
+          <button id="btn-comprobar" type="button" class="btn btn-primario">Comprobar respuesta</button>
+          <button id="btn-siguiente-ejercicio" type="button" class="btn btn-secundario oculta">
+            Siguiente ejercicio
+          </button>
+        </div>
+
+        <div id="retroalimentacion" class="retroalimentacion oculta" aria-live="polite"></div>
+      </div>
+
+      <!-- Resumen al completar ronda de 8 ejercicios -->
+      <div id="resumen-ronda" class="tarjeta oculta">
+        <h3>Reporte de ronda (8 ejercicios)</h3>
+
+        <div class="grafica-ronda">
+          <div class="barra-fila">
+            <span>Bien</span>
+            <div class="barra-track">
+              <div id="barra-bien" class="barra-fill barra-ok"></div>
+            </div>
+            <strong id="texto-bien">0</strong>
+          </div>
+          <div class="barra-fila">
+            <span>Mal</span>
+            <div class="barra-track">
+              <div id="barra-mal" class="barra-fill barra-error"></div>
+            </div>
+            <strong id="texto-mal">0</strong>
+          </div>
+        </div>
+
+        <p id="analisis-desempeno" class="analisis-texto"></p>
+
+        <div class="acciones-fila">
+          <button id="btn-nueva-ronda" type="button" class="btn btn-secundario">Otra ronda de 8</button>
+          <button id="btn-ir-dashboard" type="button" class="btn btn-primario">Ir al Dashboard</button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <label for="select-dificultad">¿Qué se te dificultó más?</label>
+        <p class="subtexto">Elige una opción para reforzar tu aprendizaje.</p>
+        <select id="select-dificultad"></select>
+        <button id="btn-guardar-dificultad" type="button" class="btn btn-secundario">
+          Guardar y repasar
+        </button>
+        <p id="mensaje-dificultad" class="subtexto"></p>
+      </div>
+    </section>
+
+    <!-- Vista 6: Dashboard -->
+    <section id="vista-dashboard" class="vista oculta">
+      <div class="dashboard-encabezado">
+        <div>
+          <h2>Dashboard de estudio</h2>
+          <p class="descripcion">Revisa tu cuenta, tus sesiones registradas y recomendaciones.</p>
+        </div>
+        <div class="acciones-fila acciones-compactas">
+          <button id="btn-dashboard-menu" type="button" class="btn btn-secundario btn-sm">Volver al menú</button>
+          <button id="btn-dashboard-nueva-sesion" type="button" class="btn btn-primario btn-sm">Nueva sesión</button>
+          <button id="btn-dashboard-cerrar-sesion" type="button" class="btn btn-secundario btn-sm">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <aside class="dash-col">
+          <div class="tarjeta dash-perfil">
+            <div class="avatar-cuenta" id="avatar-cuenta" aria-hidden="true">Q2</div>
+            <h3>Usuario o cuenta</h3>
+            <p id="dash-usuario" class="subtexto"></p>
+            <p id="dash-resumen-guardado" class="subtexto"></p>
+          </div>
+        </aside>
+
+        <div class="dash-col">
+          <div class="dash-metricas">
+            <div class="tarjeta metrica-caja">
+              <span class="metrica-etiqueta">Sesiones</span>
+              <strong id="metrica-sesiones" class="metrica-valor">0</strong>
+            </div>
+            <div class="tarjeta metrica-caja">
+              <span class="metrica-etiqueta">Minutos</span>
+              <strong id="metrica-minutos" class="metrica-valor">0</strong>
+            </div>
+          </div>
+
+          <div class="tarjeta">
+            <h3>Tiempos y sesiones registradas</h3>
+            <div id="historial-sesiones" class="historial-sesiones"></div>
+          </div>
+        </div>
+
+        <aside class="dash-col">
+          <div class="tarjeta">
+            <h3>Recomendaciones de temas</h3>
+            <div id="lista-recomendaciones" class="lista-recomendaciones"></div>
+          </div>
+
+          <div class="tarjeta">
+            <h3>Archivos y recursos</h3>
+            <div id="resumen-archivos-dash" class="lista-recomendaciones"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Chat flotante en esquina inferior derecha -->
+  <div id="widget-acompanamiento" class="widget-flotante oculta">
+    <div id="panel-chat-flotante" class="panel-chat-flotante oculta" role="dialog" aria-label="Acompañamiento de estudio">
+      <div class="chat-cabecera">
+        <div>
+          <h3>Acompañamiento de estudio</h3>
+          <p class="subtexto">¿Cómo te sientes durante tu sesión?</p>
+        </div>
+        <button id="btn-cerrar-chat" type="button" class="btn-cerrar-chat" aria-label="Cerrar chat">✕</button>
+      </div>
+
+      <div class="chips-estado">
+        <button type="button" class="btn-opcion chip-estado" data-estado="tranquilo">Tranquilo/a</button>
+        <button type="button" class="btn-opcion chip-estado" data-estado="cansado">Cansado/a</button>
+        <button type="button" class="btn-opcion chip-estado" data-estado="frustrado">Frustrado/a</button>
+        <button type="button" class="btn-opcion chip-estado" data-estado="motivado">Motivado/a</button>
+      </div>
+
+      <div id="chat-mensajes" class="chat-mensajes" aria-live="polite"></div>
+
+      <form id="form-chat" class="chat-form">
+        <input
+          id="input-chat"
+          type="text"
+          placeholder="Escribe cómo te sientes..."
+        />
+        <button type="submit" class="btn btn-primario btn-sm">Enviar</button>
+      </form>
+    </div>
+
+    <button id="btn-toggle-chat" type="button" class="btn-flotante-chat" aria-expanded="false">
+      Acompañamiento de estudio
+    </button>
+  </div>
+
+  <script src="js/data/lecciones.js"></script>
+  <script src="js/main.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("Service Worker registrado"))
+      .catch(error => console.error("Error:", error));
+  });
+}
+</script>
+</body>
+</html>
