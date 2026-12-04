@@ -24,6 +24,8 @@ function crearEstadoInicial() {
     rondaMal: 0,
     ultimaDificultad: "",
     sesionesGuardadas: [],
+    segundosEstudioPorDia: {},
+    rondasPorDia: {},
     chatHistorial: [crearMensajeInicialChat("")]
   };
 }
@@ -64,6 +66,8 @@ function guardarPerfilUsuario() {
     minutosEstudio: estadoApp.minutosEstudio,
     ultimaDificultad: estadoApp.ultimaDificultad,
     sesionesGuardadas: estadoApp.sesionesGuardadas,
+    segundosEstudioPorDia: estadoApp.segundosEstudioPorDia,
+    rondasPorDia: estadoApp.rondasPorDia,
     chatHistorial: estadoApp.chatHistorial
   };
   guardarTodosLosPerfiles(perfiles);
@@ -98,6 +102,15 @@ function cargarPerfilUsuario(nombreIngresado) {
     guardado && Array.isArray(guardado.sesionesGuardadas)
       ? guardado.sesionesGuardadas
       : [];
+      estadoApp.segundosEstudioPorDia =
+  guardado && guardado.segundosEstudioPorDia
+    ? guardado.segundosEstudioPorDia
+    : {};
+
+estadoApp.rondasPorDia =
+  guardado && guardado.rondasPorDia
+    ? guardado.rondasPorDia
+    : {};
   estadoApp.chatHistorial =
     guardado && Array.isArray(guardado.chatHistorial) && guardado.chatHistorial.length > 0
       ? guardado.chatHistorial
@@ -267,6 +280,66 @@ function formatearTiempo(totalSegundos) {
 }
 
 function iniciarTemporizador() {
+  function obtenerFechaHoy() {
+  const fecha = new Date();
+  const anio = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+
+  return `${anio}-${mes}-${dia}`;
+}
+
+function registrarSegundoEstudio() {
+  const fecha = obtenerFechaHoy();
+
+  if (!estadoApp.segundosEstudioPorDia[fecha]) {
+    estadoApp.segundosEstudioPorDia[fecha] = 0;
+  }
+
+  estadoApp.segundosEstudioPorDia[fecha]++;
+
+  if (estadoApp.segundosEstudioPorDia[fecha] % 15 === 0) {
+    guardarPerfilUsuario();
+    actualizarManzanita();
+  }
+}
+
+function obtenerMinutosHoy() {
+  const segundos =
+    Number(estadoApp.segundosEstudioPorDia[obtenerFechaHoy()]) || 0;
+
+  return Math.floor(segundos / 60);
+}
+
+function obtenerRachaActual() {
+  const hoy = obtenerFechaHoy();
+  const fecha = new Date();
+
+  // Si hoy todavía no se cumple el objetivo,
+  // se revisa la racha desde ayer.
+  if (
+    (Number(estadoApp.segundosEstudioPorDia[hoy]) || 0) < 1200
+  ) {
+    fecha.setDate(fecha.getDate() - 1);
+  }
+
+  let racha = 0;
+
+  while (true) {
+    const clave =
+      `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
+
+    const segundos =
+      Number(estadoApp.segundosEstudioPorDia[clave]) || 0;
+
+    if (segundos < 1200) break;
+
+    racha++;
+    fecha.setDate(fecha.getDate() - 1);
+  }
+
+  return racha;
+}
   clearInterval(estadoApp.intervaloTimer);
   estadoApp.segundosRestantes = estadoApp.minutosEstudio * 60;
   el.temporizador.classList.remove("oculta");
@@ -303,6 +376,7 @@ function reanudarTemporizador() {
 
   estadoApp.intervaloTimer = setInterval(() => {
     estadoApp.segundosRestantes -= 1;
+    registrarSegundoEstudio();
     if (estadoApp.segundosRestantes <= 0) {
       clearInterval(estadoApp.intervaloTimer);
       estadoApp.intervaloTimer = null;
@@ -493,6 +567,13 @@ function registrarSesionRonda(bien, mal) {
     mal,
     total: TAMANO_RONDA
   });
+  const fecha = obtenerFechaHoy();
+
+if (!estadoApp.rondasPorDia[fecha]) {
+  estadoApp.rondasPorDia[fecha] = 0;
+}
+
+estadoApp.rondasPorDia[fecha] += 1;
   guardarPerfilUsuario();
 }
 
@@ -669,6 +750,7 @@ function renderizarDashboard() {
 
   renderizarRecomendaciones();
   renderizarResumenArchivosDash();
+  renderizarRetosYRachas();
 }
 
 function renderizarResumenArchivosDash() {
@@ -847,7 +929,57 @@ function cerrarSesionUsuario() {
   renderizarChat();
   mostrarVista("bienvenida");
 }
+function inicializarManzanita() {
+  if (document.getElementById("mascota-quimica")) return;
 
+  const mascota = document.createElement("div");
+  mascota.id = "mascota-quimica";
+
+  mascota.innerHTML = `
+    <div class="manzanita-mensaje" id="manzanita-mensaje">
+      ¡Hola! 🍎 Vamos a aprender química.
+    </div>
+
+    <div class="manzanita-personaje" id="manzanita-personaje">
+      🍎
+    </div>
+  `;
+
+  document.body.appendChild(mascota);
+
+  mascota.addEventListener("click", () => {
+    const minutos = obtenerMinutosHoy();
+
+    let mensaje = "¡Vamos paso a paso! 🍎";
+
+    if (minutos >= 20) {
+      mensaje = "¡Ya cumpliste tus 20 minutos de hoy! 🎉";
+    } else if (minutos > 0) {
+      mensaje = "¡Buen comienzo! Sigue aprendiendo. 💜";
+    }
+
+    document.getElementById("manzanita-mensaje").textContent = mensaje;
+  });
+
+  actualizarManzanita();
+}
+
+function actualizarManzanita() {
+  const personaje = document.getElementById("manzanita-personaje");
+  const mensaje = document.getElementById("manzanita-mensaje");
+
+  if (!personaje || !mensaje) return;
+
+  const minutos = obtenerMinutosHoy();
+
+  if (minutos >= 20) {
+    mensaje.textContent = "¡Lo lograste! ¡Reto diario cumplido! 🎉";
+  } else if (minutos > 0) {
+    mensaje.textContent = "¡Muy bien! Ya comenzaste a estudiar. 💜";
+  } else {
+    mensaje.textContent = "¡Hola! ¿Lista para estudiar química?";
+  }
+}
 function inicializarEventos() {
   el.formNombre.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1050,5 +1182,5 @@ if (estadoApp.nombre) {
   actualizarVisibilidadSesion();
 }
 
-
+inicializarManzanita();
 inicializarEventos();
